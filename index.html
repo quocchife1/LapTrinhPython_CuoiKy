@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Dự Án - LinkedIn Jobs Market Data Platform</title>
+    <style>
+        /* CSS Reset & Variables */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0f766e;
+            --secondary-light: #14b8a6;
+            --accent: #dc2626;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-700: #374151;
+            --neutral-800: #1f2937;
+            --neutral-900: #111827;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-800);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        .header h1 { font-size: 2.8em; margin-bottom: 12px; font-weight: 700; letter-spacing: -0.5px; }
+        .header p { font-size: 1.1em; opacity: 0.9; margin-bottom: 30px; font-weight: 300; }
+        .header-meta { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+        .meta-item { text-align: center; }
+        .meta-item .value { display: block; font-size: 1.8em; font-weight: 700; margin-bottom: 4px; }
+        .meta-item .label { font-size: 0.9em; opacity: 0.85; }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            padding: 0;
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--neutral-200);
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--neutral-700);
+            font-size: 0.95em;
+            user-select: none;
+        }
+        .nav-item:hover { color: var(--primary-light); background: var(--neutral-50); }
+        .nav-item.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--neutral-50); font-weight: 700; }
+
+        /* Content */
+        .content { padding: 60px 40px; min-height: 60vh; }
+        .section { display: none; animation: fadeIn 0.4s ease-in; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Components */
+        .section-title { font-size: 2.2em; color: var(--primary); margin-bottom: 10px; font-weight: 700; }
+        .section-subtitle { font-size: 0.95em; color: var(--neutral-600); margin-bottom: 40px; font-weight: 400; }
+        .subsection-title { font-size: 1.4em; color: var(--neutral-900); margin-top: 40px; margin-bottom: 20px; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--neutral-200); }
+        
+        /* Cards */
+        .card {
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            border-left: 4px solid var(--primary-light);
+            padding: 24px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transform: translateY(-2px); border-left-color: var(--primary); }
+        .card h3 { color: var(--neutral-900); margin-bottom: 10px; font-size: 1.1em; }
+        .card p { color: var(--neutral-700); font-size: 0.95em; line-height: 1.7; }
+
+        /* Grids */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 30px 0; }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 32px 24px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.15);
+            transition: all 0.3s ease;
+        }
+        .stat-box:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(30, 58, 138, 0.25); }
+        .stat-number { font-size: 2.2em; font-weight: 700; margin-bottom: 8px; }
+        .stat-label { font-size: 0.9em; opacity: 0.9; }
+
+        /* Elements */
+        .btn { display: inline-block; padding: 10px 16px; background: var(--primary-light); color: white; border-radius: 6px; text-decoration: none; font-size: 0.9em; font-weight: 500; transition: all 0.3s ease; border: none; cursor: pointer; margin-right: 8px; margin-top: 8px; }
+        .btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3); }
+        a { color: var(--primary-light); text-decoration: none; font-weight: 500; transition: color 0.3s ease; }
+        a:hover { color: var(--primary); }
+        
+        /* Architecture & Layers */
+        .architecture { background: var(--neutral-50); padding: 40px; border-radius: 8px; margin: 30px 0; border: 1px solid var(--neutral-200); }
+        .layer { background: white; border: 2px solid var(--neutral-200); border-radius: 8px; padding: 24px; margin: 20px 0; transition: all 0.3s ease; }
+        .layer:hover { box-shadow: 0 8px 24px rgba(30, 58, 138, 0.12); border-color: var(--primary-light); }
+        .layer-name { display: inline-block; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9em; margin-bottom: 16px; }
+        .layer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+        .layer-item { background: var(--neutral-50); padding: 12px; border-radius: 6px; font-size: 0.85em; text-align: center; border-top: 3px solid var(--primary-light); font-weight: 500; }
+        .layer-item.source { border-top-color: #10b981; }
+        .layer-item.storage { border-top-color: #f59e0b; }
+        .layer-item.processing { border-top-color: #8b5cf6; }
+        .layer-item.tool { border-top-color: #06b6d4; }
+        .layer-description { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--neutral-200); color: var(--neutral-700); font-size: 0.95em; }
+        .data-path { background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: 6px; padding: 16px; margin: 12px 0; font-size: 0.9em; }
+
+        /* Workflow */
+        .workflow-container { background: var(--neutral-50); padding: 40px; border-radius: 8px; margin: 30px 0; border: 1px solid var(--neutral-200); }
+        .workflow-step { background: white; border-left: 4px solid var(--primary-light); padding: 24px; margin: 20px 0; border-radius: 6px; display: flex; gap: 24px; align-items: flex-start; }
+        .workflow-step:nth-child(1) { border-left-color: #10b981; }
+        .workflow-step:nth-child(2) { border-left-color: #f59e0b; }
+        .workflow-step:nth-child(3) { border-left-color: #8b5cf6; }
+        .workflow-step:nth-child(4) { border-left-color: #06b6d4; }
+        .step-number { font-size: 1.8em; font-weight: 700; color: var(--primary); min-width: 50px; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 0.8em; font-weight: 600; margin-right: 8px; margin-bottom: 6px; }
+        .badge-primary { background: rgba(30, 58, 138, 0.1); color: var(--primary); }
+        .badge-secondary { background: rgba(15, 118, 110, 0.1); color: var(--secondary); }
+
+        /* Tables */
+        .table-wrapper { background: var(--neutral-50); border-radius: 8px; overflow: hidden; margin: 30px 0; border: 1px solid var(--neutral-200); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: var(--primary); color: white; padding: 16px; text-align: left; font-weight: 600; font-size: 0.9em; letter-spacing: 0.3px; }
+        td { padding: 16px; border-bottom: 1px solid var(--neutral-200); font-size: 0.9em; }
+        tr:hover { background: var(--neutral-50); }
+        td:first-child { font-weight: 600; color: var(--primary); }
+
+        /* System Cards (Integration) */
+        .system-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin: 30px 0; }
+        .system-card { background: white; border: 2px solid var(--neutral-200); border-radius: 12px; overflow: hidden; transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .system-card:hover { border-color: var(--primary-light); box-shadow: 0 12px 32px rgba(30, 58, 138, 0.15); transform: translateY(-4px); }
+        .system-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 20px; font-weight: 600; font-size: 1.1em; }
+        
+        .system-card.dagster .system-header { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        .system-card.dbt .system-header { background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%); }
+        .system-card.metabase .system-header { background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); }
+        .system-card.minio .system-header { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
+        .system-card.spark .system-header { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); }
+
+        .system-content { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .system-port { background: var(--neutral-50); padding: 12px; border-radius: 6px; margin-bottom: 12px; font-family: 'Courier New', monospace; font-size: 0.85em; color: var(--primary); font-weight: 500; }
+        .system-description { color: var(--neutral-700); font-size: 0.9em; margin-bottom: 16px; flex: 1; }
+        .system-features { list-style: none; margin-bottom: 16px; font-size: 0.85em; }
+        .system-features li { padding: 6px 0; border-bottom: 1px solid var(--neutral-100); }
+        .system-features li::before { content: "• "; color: var(--primary-light); font-weight: bold; margin-right: 8px; }
+        
+        .system-link { display: inline-block; padding: 10px 16px; background: var(--primary-light); color: white; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 0.9em; transition: all 0.3s ease; text-align: center; width: 100%; box-sizing: border-box; }
+        .system-link:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(30, 58, 138, 0.3); }
+        .system-card.dagster .system-link { background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%); }
+        .system-card.dbt .system-link { background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); }
+        .system-card.metabase .system-link { background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); }
+        .system-card.minio .system-link { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .system-card.spark .system-link { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+        .system-overview { background: var(--neutral-50); border-left: 4px solid var(--primary-light); padding: 24px; border-radius: 8px; margin-bottom: 30px; }
+
+        /* Integration Flow */
+        .integration-diagram { background: white; border: 2px solid var(--neutral-200); border-radius: 8px; padding: 30px; margin: 30px 0; text-align: center; }
+        .integration-flow { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .flow-item { background: var(--neutral-50); padding: 16px 24px; border-radius: 6px; font-weight: 600; color: var(--primary); border: 2px solid var(--neutral-200); font-size: 0.95em; }
+        .flow-arrow { font-size: 1.5em; color: var(--primary-light); font-weight: bold; }
+
+        /* Tech Stack */
+        .tech-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 30px 0; }
+        .tech-item { background: white; padding: 16px; border-radius: 6px; text-align: center; border: 2px solid var(--neutral-200); transition: all 0.3s ease; }
+        .tech-item:hover { border-color: var(--primary-light); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1); transform: translateY(-2px); }
+        .tech-name { font-weight: 600; color: var(--primary); margin-bottom: 6px; font-size: 0.95em; }
+        .tech-category { font-size: 0.8em; color: var(--neutral-600); }
+
+        /* Lists */
+        .features-list { list-style: none; margin: 20px 0; }
+        .features-list li { padding: 12px; margin-bottom: 10px; background: var(--neutral-50); border-left: 4px solid var(--secondary-light); border-radius: 4px; color: var(--neutral-800); font-size: 0.95em; }
+        .features-list li:before { content: "▸ "; color: var(--secondary-light); font-weight: bold; margin-right: 10px; }
+
+        /* Footer */
+        .footer { background: var(--neutral-100); padding: 40px; text-align: center; color: var(--neutral-700); border-top: 1px solid var(--neutral-200); margin-top: 60px; }
+        .footer p { margin: 6px 0; font-size: 0.9em; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding: 40px 20px; }
+            .header h1 { font-size: 1.8em; }
+            .header-meta { gap: 20px; }
+            .content { padding: 30px 20px; }
+            .nav { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; }
+            .nav-item { white-space: nowrap; }
+            .grid, .grid-2 { grid-template-columns: 1fr; }
+            .workflow-step { flex-direction: column; gap: 12px; }
+            .integration-flow { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LinkedIn Jobs Market Data Platform</h1>
+            <p>Nền Tảng Phân Tích Dữ Liệu Việc Làm Trên LinkedIn</p>
+            <div class="header-meta">
+                <div class="meta-item">
+                    <span class="value">50,000+</span>
+                    <span class="label">Job Postings</span>
+                </div>
+                <div class="meta-item">
+                    <span class="value">2023-2024</span>
+                    <span class="label">Data Period</span>
+                </div>
+                <div class="meta-item">
+                    <span class="value">4</span>
+                    <span class="label">Data Layers</span>
+                </div>
+                <div class="meta-item">
+                    <span class="value">8+</span>
+                    <span class="label">Technologies</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav">
+            <div class="nav-item active" data-section="overview">Tổng Quan</div>
+            <div class="nav-item" data-section="features">Tính Năng</div>
+            <div class="nav-item" data-section="architecture">Kiến Trúc</div>
+            <div class="nav-item" data-section="workflow">Quy Trình Làm Việc</div>
+            <div class="nav-item" data-section="systems">Hệ Thống Tích Hợp</div>
+            <div class="nav-item" data-section="data-schema">Cấu Trúc Dữ Liệu</div>
+            <div class="nav-item" data-section="tech-stack">Công Nghệ</div>
+        </div>
+
+        <div class="content">
+            <div id="overview" class="section active">
+                <h2 class="section-title">Tổng Quan Dự Án</h2>
+                <p class="section-subtitle">Hệ thống phân tích dữ liệu việc làm quy mô lớn từ LinkedIn</p>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number">50,000+</div>
+                        <div class="stat-label">LinkedIn Job Postings</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">24</div>
+                        <div class="stat-label">Months Data</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Processing Layers</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Automated Pipeline</div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">Mục Đích Dự Án</h3>
+                <div class="card">
+                    <h3>Phát Triển Nền Tảng Phân Tích Dữ Liệu Việc Làm</h3>
+                    <p>Xây dựng một nền tảng dữ liệu toàn diện để phân tích thị trường việc làm trên LinkedIn, cung cấp những insight sâu sắc về xu hướng tuyển dụng, nhu cầu lao động, kỹ năng yêu cầu và điều kiện làm việc trong thị trường hiện tại.</p>
+                </div>
+
+                <h3 class="subsection-title">Phạm Vi Phân Tích</h3>
+                <ul class="features-list">
+                    <li>Xu hướng tuyển dụng theo ngành nghề và vị trí</li>
+                    <li>Nhu cầu kỹ năng và công nghệ trong thị trường</li>
+                    <li>Phân tích mức lương theo vị trí, kinh nghiệm và địa lý</li>
+                    <li>Phân bố địa lý của các cơ hội việc làm</li>
+                    <li>Loại hình công việc (Fulltime, Parttime, Contract)</li>
+                    <li>Mức độ cho phép làm việc từ xa (Remote)</li>
+                    <li>Phân tích lợi ích và phúc lợi</li>
+                </ul>
+            </div>
+
+            <div id="features" class="section">
+                <h2 class="section-title">Tính Năng Chính</h2>
+                <p class="section-subtitle">Các tính năng nổi bật của hệ thống</p>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Xử Lý Dữ Liệu Đại Quy Mô</h3>
+                        <p>Xử lý hiệu quả hàng triệu bản ghi thông qua phân vùng dữ liệu (partitions) và sử dụng Dagster để tự động hóa quy trình ETL, cho phép xử lý song song và tối ưu hóa hiệu suất.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Trực Quan Hóa Dữ Liệu Tương Tác</h3>
+                        <p>Sử dụng Metabase để cung cấp các dashboard tương tác, cho phép người dùng khám phá dữ liệu, tạo báo cáo tùy chỉnh và chia sẻ insight một cách dễ dàng.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Chuyển Đổi Dữ Liệu Nâng Cao</h3>
+                        <p>Sử dụng dbt (data build tool) để thực hiện các phép biến đổi dữ liệu phức tạp, tạo các bảng fact và dimension, và đảm bảo tính nhất quán trong suốt quá trình.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Xử Lý Song Song với Spark</h3>
+                        <p>Tích hợp Apache Spark cho các khả năng xử lý tiên tiến, cho phép mở rộng quy mô, xử lý dữ liệu nhanh chóng và thực hiện các tính toán phức tạp.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Lưu Trữ Phân Tán với MinIO</h3>
+                        <p>Sử dụng MinIO như một object storage để lưu trữ dữ liệu Bronze và Silver Layer, cung cấp khả năng lưu trữ đồng bộ, an toàn và có thể mở rộng.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Cơ Sở Dữ Liệu Hiệu Suất Cao</h3>
+                        <p>Lưu trữ dữ liệu Gold Layer trong PostgreSQL và ClickHouse, tối ưu hóa cho các truy vấn phân tích nhanh chóng và báo cáo thời gian thực.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="architecture" class="section">
+                <h2 class="section-title">Kiến Trúc Hệ Thống</h2>
+                <p class="section-subtitle">Mô hình Medallion Architecture: Bronze → Silver → Gold → Visualization</p>
+                
+
+[Image of Medallion Architecture diagram for data engineering]
+
+                <div class="architecture">
+                    <div class="layer">
+                        <div class="layer-name">BRONZE LAYER</div>
+                        <div class="layer-content">
+                            <div class="layer-item source">Source: MySQL</div>
+                            <div class="layer-item storage">Storage: MinIO</div>
+                            <div class="layer-item">No Transformation</div>
+                            <div class="layer-item">Raw Dataset</div>
+                        </div>
+                        <div class="layer-description">
+                            <strong>Mục đích:</strong> Lưu trữ dữ liệu thô chưa được xử lý từ nguồn MySQL. Layer này phục vụ mục đích lưu trữ lâu dài, audit trail, và phục hồi dữ liệu. Dữ liệu được sao chép trực tiếp từ MySQL sang MinIO mà không có bất kỳ thay đổi nào.
+                        </div>
+                        <div class="data-path">
+                            <strong>Đường dẫn dữ liệu:</strong> <a href="#" onclick="return false;">data/linkedin_23</a>
+                        </div>
+                    </div>
+
+                    <div class="layer">
+                        <div class="layer-name">SILVER LAYER</div>
+                        <div class="layer-content">
+                            <div class="layer-item source">Source: Bronze</div>
+                            <div class="layer-item processing">Processing: Spark, Pandas</div>
+                            <div class="layer-item storage">Storage: MinIO</div>
+                            <div class="layer-item">Cleaned Data</div>
+                        </div>
+                        <div class="layer-description">
+                            <strong>Mục đích:</strong> Làm sạch, chuẩn hóa và xác thực dữ liệu từ Bronze Layer. Bao gồm xóa các bản ghi trùng lặp, điền các giá trị thiếu, chuẩn hóa định dạng, và kiểm tra chất lượng dữ liệu.
+                        </div>
+                    </div>
+
+                    <div class="layer">
+                        <div class="layer-name">GOLD LAYER</div>
+                        <div class="layer-content">
+                            <div class="layer-item source">Source: Silver</div>
+                            <div class="layer-item processing">Processing: Spark, dbt</div>
+                            <div class="layer-item storage">Storage: PostgreSQL</div>
+                            <div class="layer-item">Analytics Ready</div>
+                        </div>
+                        <div class="layer-description">
+                            <strong>Mục đích:</strong> Chứa dữ liệu được tổng hợp, mô hình hóa thành các bảng fact và dimension. Dữ liệu được tối ưu hóa cho analytics, báo cáo, và business intelligence.
+                        </div>
+                    </div>
+
+                    <div class="layer">
+                        <div class="layer-name">VISUALIZATION LAYER</div>
+                        <div class="layer-content">
+                            <div class="layer-item tool">Tool: Metabase</div>
+                            <div class="layer-item">Dashboards</div>
+                            <div class="layer-item">Reports</div>
+                            <div class="layer-item">Analytics</div>
+                        </div>
+                        <div class="layer-description">
+                            <strong>Mục đích:</strong> Cung cấp giao diện tương tác cho người dùng cuối để khám phá dữ liệu Gold Layer.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="workflow" class="section">
+                <h2 class="section-title">Quy Trình Làm Việc</h2>
+                <p class="section-subtitle">Luồng dữ liệu và các công cụ xử lý từ nguồn đến dashboard</p>
+
+                <div class="workflow-container">
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>EXTRACT - Trích Xuất Dữ Liệu</h4>
+                            <p><strong>Nguồn:</strong> MySQL → <strong>Đích:</strong> MinIO (Bronze)</p>
+                            <div style="margin-top: 12px;">
+                                <span class="badge badge-primary">MySQL</span>
+                                <span class="badge badge-primary">MinIO</span>
+                                <span class="badge badge-primary">Dagster</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>TRANSFORM - Làm Sạch và Chuẩn Hóa</h4>
+                            <p><strong>Xử lý:</strong> Apache Spark + Pandas → <strong>Lưu trữ:</strong> MinIO (Silver)</p>
+                            <div style="margin-top: 12px;">
+                                <span class="badge badge-primary">Apache Spark</span>
+                                <span class="badge badge-primary">Pandas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>MODEL - Tạo Mô Hình Dữ Liệu</h4>
+                            <p><strong>Công cụ:</strong> dbt + Apache Spark → <strong>Lưu trữ:</strong> PostgreSQL (Gold)</p>
+                            <div style="margin-top: 12px;">
+                                <span class="badge badge-secondary">dbt</span>
+                                <span class="badge badge-secondary">PostgreSQL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>VISUALIZE - Trực Quan Hóa và Báo Cáo</h4>
+                            <p><strong>Công cụ:</strong> Metabase → <strong>Nguồn:</strong> PostgreSQL (Gold)</p>
+                            <div style="margin-top: 12px;">
+                                <span class="badge badge-secondary">Metabase</span>
+                                <span class="badge badge-secondary">Dashboards</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">Orchestration với Dagster</h3>
+                <div class="card">
+                    <h3>Tự Động Hóa Quy Trình ETL</h3>
+                    <p>Dagster quản lý toàn bộ quy trình ETL, bao gồm lập lịch, kích hoạt, theo dõi sự phụ thuộc giữa các assets, xử lý lỗi, retry tự động.</p>
+                    <ul class="features-list" style="margin-top: 16px;">
+                        <li>Lập lịch và kích hoạt các tác vụ ETL tự động</li>
+                        <li>Theo dõi sự phụ thuộc giữa các asset (DAG)</li>
+                        <li>Xử lý lỗi và retry tự động khi có sự cố</li>
+                    </ul>
+                    <div style="margin-top: 16px;">
+                        <a href="http://localhost:3001" target="_blank" class="btn">Mở Dagster Pipeline</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="systems" class="section">
+                <h2 class="section-title">Hệ Thống Tích Hợp</h2>
+                <p class="section-subtitle">Các interface web và công cụ trực quan hóa trên một hệ thống duy nhất</p>
+
+                <div class="system-overview">
+                    <h3>Tổng Quan Hệ Thống</h3>
+                    <p>Dự án tích hợp 5 công cụ chính, mỗi công cụ phục vụ một chức năng riêng biệt. Tất cả được host trên localhost thông qua Docker.</p>
+                </div>
+
+                <h3 class="subsection-title">Truy Cập Nhanh (Localhost)</h3>
+                <div class="system-grid">
+                    <div class="system-card dagster">
+                        <div class="system-header">Dagster WebUI</div>
+                        <div class="system-content">
+                            <div class="system-port">http://localhost:3001</div>
+                            <p class="system-description">Nền tảng orchestration dữ liệu cho việc quản lý và giám sát quy trình ETL.</p>
+                            <a href="http://localhost:3001" target="_blank" class="system-link">Truy Cập Dagster</a>
+                        </div>
+                    </div>
+
+                    <div class="system-card dbt">
+                        <div class="system-header">dbt Documentation</div>
+                        <div class="system-content">
+                            <div class="system-port">http://localhost:8080</div>
+                            <p class="system-description">Tài liệu tương tác cho tất cả các transformation model và data lineage.</p>
+                            <a href="http://localhost:8080" target="_blank" class="system-link">Truy Cập dbt Docs</a>
+                        </div>
+                    </div>
+
+                    <div class="system-card metabase">
+                        <div class="system-header">Metabase Analytics</div>
+                        <div class="system-content">
+                            <div class="system-port">http://localhost:3000</div>
+                            <p class="system-description">Nền tảng BI cho trực quan hóa dữ liệu và báo cáo.</p>
+                            <a href="http://localhost:3000" target="_blank" class="system-link">Truy Cập Metabase</a>
+                        </div>
+                    </div>
+
+                    <div class="system-card minio">
+                        <div class="system-header">MinIO Object Storage</div>
+                        <div class="system-content">
+                            <div class="system-port">http://localhost:9001</div>
+                            <p class="system-description">Lưu trữ dữ liệu phân tán cho Bronze và Silver layer.</p>
+                            <a href="http://localhost:9001" target="_blank" class="system-link">Truy Cập MinIO</a>
+                        </div>
+                    </div>
+
+                    <div class="system-card spark">
+                        <div class="system-header">Spark Master UI</div>
+                        <div class="system-content">
+                            <div class="system-port">http://localhost:8082</div>
+                            <p class="system-description">Giám sát Apache Spark cluster và các job xử lý.</p>
+                            <a href="http://localhost:8082" target="_blank" class="system-link">Truy Cập Spark</a>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">Luồng Tích Hợp</h3>
+                <div class="integration-diagram">
+                    <p style="color: var(--neutral-700); margin-bottom: 20px;">Quy trình dữ liệu End-to-End:</p>
+                    <div class="integration-flow">
+                        <div class="flow-item">MySQL<br>(Source)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-item">Dagster<br>(Orchestrate)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-item">Spark<br>(Process)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-item">dbt<br>(Transform)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-item">PostgreSQL<br>(Store)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-item">Metabase<br>(Visualize)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="data-schema" class="section">
+                <h2 class="section-title">Cấu Trúc Dữ Liệu</h2>
+                <p class="section-subtitle">Định nghĩa các trường dữ liệu chính trong dataset</p>
+
+                <h3 class="subsection-title">Job Postings Dataset (Fact Table)</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Trường Dữ Liệu</th>
+                                <th>Kiểu Dữ Liệu</th>
+                                <th>Mô Tả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>job_id</td><td>Integer</td><td>ID duy nhất của bài đăng</td></tr>
+                            <tr><td>company_id</td><td>Integer</td><td>ID công ty (FK)</td></tr>
+                            <tr><td>title</td><td>String</td><td>Chức danh công việc</td></tr>
+                            <tr><td>min_salary</td><td>Decimal</td><td>Mức lương tối thiểu</td></tr>
+                            <tr><td>max_salary</td><td>Decimal</td><td>Mức lương tối đa</td></tr>
+                            <tr><td>location</td><td>String</td><td>Địa điểm</td></tr>
+                            <tr><td>applies</td><td>Integer</td><td>Số lượng đơn ứng tuyển</td></tr>
+                            <tr><td>remote_allowed</td><td>Boolean</td><td>Cho phép làm từ xa</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="subsection-title">Company Details Dataset (Dimension)</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Trường Dữ Liệu</th>
+                                <th>Kiểu Dữ Liệu</th>
+                                <th>Mô Tả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>company_id</td><td>Integer</td><td>ID công ty (PK)</td></tr>
+                            <tr><td>name</td><td>String</td><td>Tên công ty</td></tr>
+                            <tr><td>company_size</td><td>Integer</td><td>Quy mô công ty</td></tr>
+                            <tr><td>follower_count</td><td>Integer</td><td>Số người theo dõi</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tech-stack" class="section">
+                <h2 class="section-title">Công Nghệ Sử Dụng</h2>
+                <p class="section-subtitle">Stack công nghệ cho ETL, xử lý dữ liệu, và visualization</p>
+                
+                <h3 class="subsection-title">Orchestration & Workflow</h3>
+                <div class="tech-stack">
+                    <div class="tech-item"><div class="tech-name">Dagster</div><div class="tech-category">Workflow Orchestration</div></div>
+                    <div class="tech-item"><div class="tech-name">dbt</div><div class="tech-category">Data Transformation</div></div>
+                </div>
+
+                <h3 class="subsection-title">Data Processing & Storage</h3>
+                <div class="tech-stack">
+                    <div class="tech-item"><div class="tech-name">Apache Spark</div><div class="tech-category">Distributed Processing</div></div>
+                    <div class="tech-item"><div class="tech-name">Pandas</div><div class="tech-category">Data Manipulation</div></div>
+                    <div class="tech-item"><div class="tech-name">MinIO</div><div class="tech-category">Object Storage</div></div>
+                </div>
+
+                <h3 class="subsection-title">Databases & Visualization</h3>
+                <div class="tech-stack">
+                    <div class="tech-item"><div class="tech-name">PostgreSQL</div><div class="tech-category">Data Warehouse</div></div>
+                    <div class="tech-item"><div class="tech-name">MySQL</div><div class="tech-category">Source Database</div></div>
+                    <div class="tech-item"><div class="tech-name">Metabase</div><div class="tech-category">BI & Dashboards</div></div>
+                </div>
+
+                <h3 class="subsection-title">Infrastructure</h3>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Docker & Docker Compose</h3>
+                        <p>Toàn bộ hệ thống được containerize, dễ dàng deploy và quản lý.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p style="font-size: 1.05em; font-weight: 600;">LinkedIn Jobs Market Data Platform</p>
+            <p>Báo Cáo Dự Án Môn Học - Ngành: Khoa Học Dữ Liệu & Công Nghệ Thông Tin</p>
+            <p style="margin-top: 20px; font-size: 0.85em; opacity: 0.8;">© 2024 - All Rights Reserved</p>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+        
+        // Navigation Logic
+        const SECTIONS = ['overview', 'features', 'architecture', 'workflow', 'systems', 'data-schema', 'tech-stack'];
+        const STORAGE_KEY = 'linkedin_platform_section';
+
+        function displaySection(sectionId) {
+            if (!SECTIONS.includes(sectionId)) sectionId = 'overview';
+
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            // Reset nav active state
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            // Show target section and activate nav
+            const section = document.getElementById(sectionId);
+            const navItem = document.querySelector(`[data-section="${sectionId}"]`);
+            
+            if (section) section.classList.add('active');
+            if (navItem) navItem.classList.add('active');
+
+            // Save state
+            try { localStorage.setItem(STORAGE_KEY, sectionId); } catch (e) {}
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function init() {
+            let initialSection = 'overview';
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved && SECTIONS.includes(saved)) initialSection = saved;
+            } catch (e) {}
+
+            displaySection(initialSection);
+
+            // Event Delegation for Navigation
+            const nav = document.querySelector('.nav');
+            if (nav) {
+                nav.addEventListener('click', function(e) {
+                    const navItem = e.target.closest('.nav-item');
+                    if (navItem) {
+                        const sectionId = navItem.getAttribute('data-section');
+                        if (sectionId) displaySection(sectionId);
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
